@@ -1,0 +1,760 @@
+------------------ Sidebar -------------------
+
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  LayoutDashboard,
+  UserPlus,
+  Users,
+  Flag,
+  MessageCircle,
+  PlusCircle,
+  ChartPie,
+  SlidersVertical,
+  Settings,
+  LogOut,
+} from "lucide-react";
+import { usePathname } from "next/navigation";
+
+export default function Sidebar() {
+  const pathname = usePathname();
+  const [expanded, setExpanded] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Detect screen size
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 1024);
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const isActive = (path: string) =>
+    pathname === path ? "bg-slate-100 text-dark-sapphire" : "text-spanish-gray";
+
+  // Sidebar width logic
+  const sidebarWidth = isMobile
+    ? expanded
+      ? "w-64"
+      : "w-16"
+    : "w-64 p-6"; // Desktop always full
+
+  return (
+    <div
+      className={`
+        h-screen flex flex-col border-r bg-white 
+        transition-all duration-300 ease-in-out
+        fixed md:static z-50
+        ${sidebarWidth}
+      `}
+      onMouseEnter={() => isMobile && setExpanded(true)}
+      onMouseLeave={() => isMobile && setExpanded(false)}
+    >
+      {/* LOGO */}
+      <div className="mb-8 mt-6 cursor-pointer shrink-0 flex justify-center md:justify-start">
+        {expanded || !isMobile ? (
+          <img src="/logo.png" alt="AirLIENT" className="h-8 w-auto" />
+        ) : (
+          <img src="/logo-icon.png" alt="A" className="h-8 w-auto" />
+        )}
+      </div>
+
+      {/* SCROLL AREA */}
+      <div className="flex-1 overflow-y-auto hide-scrollbar">
+        {(expanded || !isMobile) && (
+          <p className="text-[11px] font-bold text-dark-sapphire uppercase mb-3 px-4">
+            Platform Management
+          </p>
+        )}
+
+        <NavItem
+          href="/dashboard"
+          icon={<LayoutDashboard className="w-5 h-5" />}
+          label="Dashboard"
+          active={isActive("/dashboard")}
+          expanded={expanded || !isMobile}
+        />
+
+        <NavItem
+          href="/applications"
+          icon={<UserPlus className="w-5 h-5" />}
+          label="Applications"
+          badge="3"
+          active={isActive("/applications")}
+          expanded={expanded || !isMobile}
+        />
+
+        <NavItem
+          href="/users"
+          icon={<Users className="w-5 h-5" />}
+          label="Users"
+          active={isActive("/users")}
+          expanded={expanded || !isMobile}
+        />
+
+        <NavItem
+          href="/reports"
+          icon={<Flag className="w-5 h-5" />}
+          label="Reports"
+          active={isActive("/reports")}
+          expanded={expanded || !isMobile}
+        />
+
+        <NavItem
+          href="/enquiries"
+          icon={<MessageCircle className="w-5 h-5" />}
+          label="Enquiries"
+          active={isActive("/enquiries")}
+          expanded={expanded || !isMobile}
+        />
+
+        {(expanded || !isMobile) && (
+          <p className="mt-6 text-[11px] font-bold text-black-olive uppercase mb-3 px-4">
+            Ads & Campaigns
+          </p>
+        )}
+
+        <NavItem
+          icon={<PlusCircle className="w-5 h-5" />}
+          label="Create new"
+          expanded={expanded || !isMobile}
+        />
+
+        <NavItem
+          href="/campaigns"
+          icon={<ChartPie className="w-5 h-5" />}
+          label="Campaigns"
+          active={isActive("/campaigns")}
+          expanded={expanded || !isMobile}
+        />
+
+        {(expanded || !isMobile) && (
+          <p className="mt-6 text-[11px] font-bold text-black-olive uppercase mb-3 px-4">
+            Admin
+          </p>
+        )}
+
+        <NavItem
+          href="/admins"
+          icon={<SlidersVertical className="w-5 h-5" />}
+          label="Manage Admins"
+          active={isActive("/admins")}
+          expanded={expanded || !isMobile}
+        />
+
+        <NavItem
+          href="/account"
+          icon={<Settings className="w-5 h-5" />}
+          label="Account Settings"
+          active={isActive("/account")}
+          expanded={expanded || !isMobile}
+        />
+      </div>
+
+      {/* SIGN OUT */}
+      <div className="flex items-center gap-3 px-4 py-4 border-t">
+        <LogOut className="w-5 h-5 text-spanish-gray" />
+        {(expanded || !isMobile) && (
+          <span className="text-sm text-spanish-gray cursor-pointer">
+            Sign Out
+          </span>
+        )}
+        <Avatar className="ml-auto">
+          <AvatarImage src="/image-1.png" />
+          <AvatarFallback>AD</AvatarFallback>
+        </Avatar>
+      </div>
+    </div>
+  );
+}
+
+function NavItem({ href, icon, label, badge, active, expanded }: any) {
+  const Wrapper = href ? Link : "div";
+
+  return (
+    <Wrapper href={href}>
+      <div
+        className={`
+          flex items-center gap-3 px-4 py-3 rounded-md cursor-pointer
+          hover:bg-slate-50 transition-all
+          ${active}
+        `}
+      >
+        {icon}
+        {expanded && <span className="text-sm">{label}</span>}
+        {expanded && badge && (
+          <Badge className="bg-blue-500 rounded-full h-6 w-6 flex items-center justify-center">
+            {badge}
+          </Badge>
+        )}
+      </div>
+    </Wrapper>
+  );
+} 
+
+
+--------------------- Application ---------------
+"use client";
+
+import { useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import { Command, CommandItem, CommandList } from "@/components/ui/command";
+import { Badge } from "@/components/ui/badge";
+import { ChevronDown, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import Link from "next/link";
+import type { Application } from "@/types";
+
+// ---------------- DATA ----------------
+
+const data: Application[] = [
+  { id: 1, role: "Professional", name: "Warren Buffet", email: "windler.warren@runte.net", phone: "+61 221 332 445", document: "filenameofdocument.pdf", status: "Pending" },
+  { id: 2, role: "Business", name: "Warren Buffet", email: "windler.warren@runte.net", phone: "+61 221 332 445", document: "filenameofdocument.pdf", status: "Pending" },
+  { id: 3, role: "Business", name: "Warren Buffet", email: "windler.warren@runte.net", phone: "+61 221 332 445", document: "filenameofdocument.pdf", status: "Pending" },
+  { id: 4, role: "Professional", name: "Warren Buffet", email: "windler.warren@runte.net", phone: "+61 221 332 445", document: "filenameofdocument.pdf", status: "Pending" },
+  { id: 5, role: "Professional", name: "Warren Buffet", email: "windler.warren@runte.net", phone: "+61 221 332 445", document: "filenameofdocument.pdf", status: "Accepted" },
+  { id: 6, role: "Professional", name: "Warren Buffet", email: "windler.warren@runte.net", phone: "+61 221 332 445", document: "filenameofdocument.pdf", status: "Rejected" },
+  { id: 7, role: "Professional", name: "Warren Buffet", email: "windler.warren@runte.net", phone: "+61 221 332 445", document: "filenameofdocument.pdf", status: "Rejected" },
+];
+
+const statusColor = {
+  Pending: "bg-orange-100 text-orange-600",
+  Accepted: "bg-green-100 text-green-600",
+  Rejected: "bg-red-100 text-red-600",
+};
+
+const sortOrder: Record<string, number> = {
+  Pending: 1,
+  Accepted: 2,
+  Rejected: 3,
+};
+
+// ---------------- PAGINATION COMPONENT ----------------
+function Pagination({
+  page,
+  setPage,
+  totalPages,
+}: {
+  page: number;
+  setPage: (p: number) => void;
+  totalPages: number;
+}) {
+  const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+
+  return (
+    <div className="flex justify-end gap-2 mt-6 items-center ">
+      {/* Prev */}
+      <Button
+        variant="outline"
+        disabled={page === 1}
+        className="cursor-pointer border-0 shadow-none hover:bg-transparent text-spanish-gray bg-transparent "
+        onClick={() => setPage(p => Math.max(1, p - 1))}
+      >
+        <ChevronLeft />
+      </Button>
+
+      {/* Page numbers */}
+      {pages.map(num => (
+        <Button
+          key={num}
+          size="sm"
+          variant={page === num ? "default" : "outline"}
+          className={`cursor-pointer ${page === num
+            ? "bg-blue-600 text-white"
+            : "bg-transparent border-0 shadow-none hover:bg-transparent text-spanish-gray"
+            }`}
+          onClick={() => setPage(num)}
+        >
+          {num}
+        </Button>
+      ))}
+
+      {/* Next */}
+      <Button
+        variant="outline"
+        disabled={page === totalPages}
+        className="cursor-pointer border-0 shadow-none hover:bg-transparent bg-transparent text-spanish-gray"
+        onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+      >
+        <ChevronRight />
+      </Button>
+    </div>
+  );
+}
+
+// ---------------- TABLE COMPONENT (reuse for all tabs) ----------------
+function ApplicationsTable({ rows }: { rows: Application[] }) {
+  return (
+    <div className="max-h-[420px] overflow-y-scroll hide-scrollbar">
+      {/* Header */}
+      <div className="grid grid-cols-12 text-xs font-medium text-gray-500 border-b pb-3 sticky top-0 bg-white z-10">
+        <p className="col-span-2">ROLE</p>
+        <p className="col-span-3">USER</p>
+        <p className="col-span-3">PHONE</p>
+        <p className="col-span-3">DOCUMENTS</p>
+        <p className="col-span-1">STATUS</p>
+      </div>
+
+      {/* Rows */}
+      {rows.map(row => (
+        <div
+          key={row.id}
+          className="grid grid-cols-12 py-4 border-b text-[13px] items-center"
+        >
+          <p className="col-span-2 font-medium flex items-center">{row.role}</p>
+
+          <div className="col-span-3 flex flex-col justify-center">
+            <p className="font-medium text-sm">{row.name}</p>
+            <p className="text-[13px] text-gray-500">{row.email}</p>
+          </div>
+
+          <p className="col-span-3 text-[13px] flex items-center">{row.phone}</p>
+
+          <Link
+            href="#"
+            className="col-span-3 text-blue-500 underline text-[13px] flex items-center"
+          >
+            {row.document}
+          </Link>
+
+          <Badge
+            className={`col-span-1 pt-1 px-4 pb-1 h-7.5 rounded-full text-xs flex items-center justify-center ${statusColor[row.status]}`}
+          >
+            {row.status}
+          </Badge>
+        </div>
+      ))}
+
+    </div>
+  );
+}
+
+// ---------------- MAIN PAGE ----------------
+export default function ApplicationsPage() {
+  const [selectedDate, setSelectedDate] = useState("Today");
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+
+  const ITEMS_PER_PAGE = 5;
+
+  // FILTER
+  const filteredData = data.filter(row =>
+    row.name.toLowerCase().includes(search.toLowerCase()) ||
+    row.email.toLowerCase().includes(search.toLowerCase()) ||
+    row.phone.toLowerCase().includes(search.toLowerCase()) ||
+    row.role.toLowerCase().includes(search.toLowerCase()) ||
+    row.document.toLowerCase().includes(search.toLowerCase())
+  );
+
+  // GROUP BY STATUS
+  const pendingData = filteredData.filter(row => row.status === "Pending");
+  const acceptedData = filteredData.filter(row => row.status === "Accepted");
+  const rejectedData = filteredData.filter(row => row.status === "Rejected");
+  const allSortedData = [...filteredData].sort(
+    (a, b) => sortOrder[a.status] - sortOrder[b.status]
+  );
+
+  // PAGINATION LOGIC
+  const totalPages = Math.max(1, Math.ceil(filteredData.length / ITEMS_PER_PAGE));
+  const start = (page - 1) * ITEMS_PER_PAGE;
+  const end = start + ITEMS_PER_PAGE;
+
+  const pendingPaginated = pendingData.slice(start, end);
+  const acceptedPaginated = acceptedData.slice(start, end);
+  const rejectedPaginated = rejectedData.slice(start, end);
+  const allPaginated = allSortedData.slice(start, end);
+
+  const dates = ["Today", "Yesterday", "This Week", "This Month"];
+
+  return (
+    <main className="p-10 bg-pale-grey min-h-screen">
+      {/* ---------------------- TOP BAR ---------------------- */}
+      <div className="flex items-center justify-between mb-[23px]">
+        <div className="flex items-center gap-4 mt-6 ">
+          {/* Search */}
+          <div className="relative bg-white ">
+            <Input
+              placeholder="Search..."
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1); 
+              }}
+              className="pr-10 w-60 rounded shadow-none border-0 cursor-pointer"
+            />
+            <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 cursor-pointer" />
+          </div>
+
+          {/* Date Dropdown */}
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" className="w-36 justify-between bg-white text-gray-700 border-0 cursor-pointer">
+                {selectedDate}
+                <ChevronDown size={16} />
+              </Button>
+            </PopoverTrigger>
+
+            <PopoverContent className="p-2 w-40 cursor-pointer">
+              <Command>
+                <CommandList>
+                  {dates.map(d => (
+                    <CommandItem key={d} onSelect={() => setSelectedDate(d)}>
+                      {d}
+                    </CommandItem>
+                  ))}
+                </CommandList>
+              </Command>
+            </PopoverContent>
+          </Popover>
+        </div>
+
+        <Pagination page={page} setPage={setPage} totalPages={totalPages} />
+      </div>
+
+      {/* ---------------------- TABS + TABLE ---------------------- */}
+      <Tabs defaultValue="pending" className="bg-white rounded-lg p-6 shadow-sm">
+        <TabsList className="pb-2 gap-6 bg-transparent">
+          <TabsTrigger
+            value="pending"
+            className="text-[13px] text-Semibold text-dark-sapphire
+             px-1 pb-3 hover:bg-none
+             data-[state=active]:border-b-3 border-t-0 border-l-0 border-r-0 
+             data-[state=active]:border-blue-600
+             data-[state=active]:text-black
+             data-[state=active]:shadow-none
+             rounded-none cursor-pointer"
+          >
+            Pending
+          </TabsTrigger>
+
+          <TabsTrigger
+            value="accepted"
+            className="text-[13px] text-Semibold text-dark-sapphire
+             px-1 pb-3 hover:bg-none
+             data-[state=active]:border-b-3 border-t-0 border-l-0 border-r-0 
+             data-[state=active]:border-blue-600
+             data-[state=active]:text-dark-sapphire
+             data-[state=active]:shadow-none
+             rounded-none cursor-pointer"
+          >
+            Accepted
+          </TabsTrigger>
+
+          <TabsTrigger
+            value="rejected"
+            className="text-[13px] text-Semibold text-dark-sapphire
+             px-1 pb-3 hover:bg-none
+             data-[state=active]:border-b-3 border-t-0 border-l-0 border-r-0 
+             data-[state=active]:border-blue-600
+             data-[state=active]:text-black
+             data-[state=active]:shadow-none
+             rounded-none cursor-pointer"
+          >
+            Rejected
+          </TabsTrigger>
+
+          <TabsTrigger
+            value="all"
+            className="text-[13px] text-Semibold text-dark-sapphire
+             px-1 pb-3 hover:bg-none
+             data-[state=active]:border-b-3 border-t-0 border-l-0 border-r-0 
+             data-[state=active]:border-blue-600
+             data-[state=active]:text-black
+             data-[state=active]:shadow-none
+             rounded-none cursor-pointer"
+          >
+            All applications
+          </TabsTrigger>
+        </TabsList>
+
+        {/* Pending */}
+        <TabsContent value="pending" className="mt-6">
+          <ApplicationsTable rows={pendingPaginated} />
+        </TabsContent>
+
+        {/* Accepted */}
+        <TabsContent value="accepted" className="mt-6">
+          <ApplicationsTable rows={acceptedPaginated} />
+        </TabsContent>
+
+        {/* Rejected */}
+        <TabsContent value="rejected" className="mt-6">
+          <ApplicationsTable rows={rejectedPaginated} />
+        </TabsContent>
+
+        {/* All (sorted P → A → R) */}
+        <TabsContent value="all" className="mt-6">
+          <ApplicationsTable rows={allPaginated} />
+        </TabsContent>
+      </Tabs>
+
+      {/* ---------------------- BOTTOM PAGINATION ---------------------- */}
+      <Pagination page={page} setPage={setPage} totalPages={totalPages} />
+    </main>
+  );
+}
+
+
+
+// "use client";
+
+// import React from "react";
+// import { useForm } from "react-hook-form";
+// import { z } from "zod";
+// import { zodResolver } from "@hookform/resolvers/zod";
+
+// import { Input } from "@/components/ui/input";
+// import { Button } from "@/components/ui/button";
+// import { CalendarIcon, Search, TrendingUp, TrendingDown, ArrowRight, ChevronDown } from "lucide-react";
+// import { useState } from "react";
+// import { DateRange } from "react-day-picker";
+// import { format } from "date-fns";
+// import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+// import { Calendar } from "@/components/ui/calendar";
+// import TopProfessionals from "./Components/TopProfessionals";
+// import CampaignPage from "./Components/Campaigns";
+// import {Pagination , } from "@/types/index";
+// import { dateRangeSchema } from "@/validations/index";
+
+
+// // ----------------------
+// // Mock Data
+// // ----------------------
+// const stats = [
+//   { title: "Total Users", value: "40,689", change: 8.5, up: true },
+//   { title: "New Professionals", value: "2,432", change: 8.5, up: true },
+//   { title: "New Business", value: "889", change: 2.5, up: false },
+// ];
+
+// const notifications = [
+//   { id: 1, title: "New business account application.", datetime: "Today, 12:45 PM" },
+//   { id: 2, title: "Report on professional article post.", datetime: "Today, 08:00 AM" },
+//   { id: 3, title: "Report on user account.", datetime: "21 March 2024, 4:21 PM" },
+//   { id: 4, title: "Report on user account.", datetime: "21 March 2024, 4:21 PM" },
+//   { id: 5, title: "Report on user account.", datetime: "21 March 2024, 4:21 PM" },
+// ];
+
+// // ----------------------
+// // Professionals
+// // ----------------------
+
+// const professionals = [
+//   {
+//     id: 1,
+//     name: "Warren Buffet",
+//     role: "Financial Advisor",
+//     reviews: 155,
+//     rating: 5,
+//     articles: "92,821",
+//     image: "/image-1.png",
+//   },
+//   {
+//     id: 2,
+//     name: "Warren Buffet",
+//     role: "Financial Advisor",
+//     reviews: 155,
+//     rating: 5,
+//     articles: "92,821",
+//     image: "/image-1.png",
+//   },
+//   {
+//     id: 3,
+//     name: "Warren Buffet",
+//     role: "Financial Advisor",
+//     reviews: 155,
+//     rating: 5,
+//     articles: "92,821",
+//     image: "/image-1.png",
+//   },
+// ];
+
+// // ----------------------
+// // Page Component
+// // ----------------------
+// export default function Page() {
+
+//   const [date, setDate] = useState<DateRange | undefined>();
+
+//   return (
+
+//     <main className="min-h-screen bg-gray-100 ">
+//       <div className="max-w-7xl mx-auto pr-[45px] pl-[45px]">
+
+//         {/* ------------------ TOP BAR ------------------ */}
+//         <div className="flex items-center justify-between mb-5">
+
+//           {/* Search */}
+
+//           <form className="flex items-center">
+//             <div className="relative bg-white mt-8">
+
+//               <Input
+//                 placeholder="Search..."
+//                 className="pr-10 border-0 focus-visible:ring-0 cursor-pointer"
+//               />
+
+//               {/* RIGHT SIDE ICON */}
+//               <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+
+//             </div>
+//           </form>
+//           {/* DATE RANGE PICKER */}
+//           <div className="mt-8">
+//             <Popover>
+//               <PopoverTrigger asChild>
+//                 <Button
+//                   variant="outline"
+//                   className="w-[250px] justify-between text-left font-normal rounded-none p-4 cursor-pointer"
+//                 >
+//                   {/* LEFT SIDE — DATE RANGE TEXT */}
+//                   <span>
+//                     {date?.from ? (
+//                       date.to ? (
+//                         <>
+//                           {format(date.from, "dd MMM yyyy")} -{" "}
+//                           {format(date.to, "dd MMM yyyy")}
+//                         </>
+//                       ) : (
+//                         format(date.from, "dd MMM yyyy")
+//                       )
+//                     ) : (
+//                       "Select date range"
+//                     )}
+//                   </span>
+
+//                   {/* RIGHT SIDE — CHEVRON ICON */}
+//                   <ChevronDown className="h-4 w-4 text-gray-500" />
+//                 </Button>
+//               </PopoverTrigger>
+
+//               {/* DROPDOWN PANEL */}
+//               <PopoverContent align="end" className="p-0 bg-white mr-60">
+//                 <Calendar
+//                   mode="range"
+//                   numberOfMonths={2}
+//                   selected={date}
+//                   onSelect={setDate}
+//                   className="rounded-md border"
+//                 />
+//               </PopoverContent>
+//             </Popover>
+//           </div>
+
+
+//         </div>
+
+//         {/* ------------------ MAIN GRID ------------------ */}
+//         <div className="grid grid-cols-12 gap-6">
+
+//           {/* LEFT SIDE — STATS */}
+//           <div className="col-span-12 md:col-span-4 flex flex-col gap-4">
+//             {stats.map((s) => (
+//               <div
+//                 key={s.title}
+//                 className="bg-white rounded-lg shadow-sm pl-[22px] pr-[22px] pt-6 pb-6"
+//               >
+//                 {/* Title */}
+//                 <div className="text-[15px] text-black-olive">{s.title}</div>
+
+//                 <div className="flex items-start justify-between">
+
+//                   {/* LEFT — VALUE */}
+//                   <div className="text-[32px] font-bold text-black-olive leading-none">
+//                     {s.value}
+//                   </div>
+
+//                   {/* RIGHT — ICON + % + TEXT */}
+//                   <div className="flex flex-col items-start">
+
+//                     {/* ICON + % on SAME LINE */}
+//                     <div
+//                       className={`flex items-center gap-1 text-sm font-semibold cursor-pointer ${s.up ? "text-green-600" : "text-red-500"
+//                         }`}
+//                     >
+//                       {s.up ? (
+//                         <TrendingUp className="w-8 h-8" />
+//                       ) : (
+//                         <TrendingDown className="w-8 h-8" />
+//                       )}
+
+//                       <span className="text-[15px]">{s.change}%</span>
+//                     </div>
+
+//                     {/* BELOW TEXT */}
+//                     <div className="text-[15px] text-black-olive">
+//                       {s.up ? "Up from last week" : "Down from last week"}
+//                     </div>
+//                   </div>
+
+//                 </div>
+//               </div>
+//             ))}
+//           </div>
+
+//           {/* RIGHT SIDE — NOTIFICATIONS */}
+//           <div className="col-span-12 md:col-span-8">
+//             <div className="bg-white rounded-lg pt-7 pb-3.5 pr-[19px] pl-[19px]">
+
+//               {/* Header */}
+//               <div className="flex items-center justify-between mb-6">
+//                 <h3 className="text-base font-semibold text-[#1A1A1A]">
+//                   Latest Notifications
+//                 </h3>
+//               </div>
+
+//               {/* Notification List */}
+//               <div className="pr-[17px] pl-[17px] cursor-pointer">
+//                 {notifications.map((n, idx) => (
+//                   <div
+//                     key={n.id}
+//                     className={`flex items-center justify-between pt-[18px] pb-[18px]
+//                       }`}
+//                   >
+//                     {/* LEFT TEXT */}
+//                     <div className="text-[13px] text-navy-blue leading-snug">
+//                       {n.title}
+//                     </div>
+
+//                     {/* RIGHT SECTION */}
+//                     <div className="flex items-center gap-6">
+//                       {/* DATE & TIME */}
+//                       <div className="text-xs text-spanish-gray whitespace-nowrap">
+//                         {n.datetime}
+//                       </div>
+
+//                       {/* ARROW BUTTON */}
+//                       <Button
+//                         size="icon"
+//                         variant="ghost"
+//                         className="h-7 w-7 p-0 rounded-md bg-gray-100 cursor-pointer hover:bg-gray-100"
+//                       >
+//                         <ArrowRight className="w-4 h-4 text-gray-500" />
+//                       </Button>
+
+//                     </div>
+//                   </div>
+//                 ))}
+//               </div>
+
+//             </div>
+//           </div>
+
+//         </div>
+//         <div className="grid grid-cols-12 gap-6 ">
+//           <div className="col-span-12 md:col-span-4">
+//             <TopProfessionals />
+//           </div>
+//           <div className="col-span-12 md:col-span-8">
+//             <CampaignPage />
+//           </div>
+//         </div>
+//       </div>
+//     </main>
+//   );
+// }
